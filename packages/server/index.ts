@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import OpenAI from 'openai';
 import z from 'zod';
 import type { Request, Response } from 'express';
+import { conversationRepository } from './repositories/conversation.repository';
 dotenv.config();
 
 const openai = new OpenAI({
@@ -12,8 +13,6 @@ const openai = new OpenAI({
 const app = express();
 app.use(express.json());
 const port = process.env.PORT || 3000;
-
-const conversations: Map<string, string> = new Map();
 
 const chatSchema = z.object({
     prompt: z
@@ -29,17 +28,25 @@ app.post('/api/chat', async (req: Request, res: Response) => {
     if (!parseResult.success) {
         return res.status(400).json({ error: parseResult.error.format() });
     }
-    const { prompt, conversationId } = req.body;
-    const lastResponseId = conversations.get(conversationId) || undefined;
-    const response = await openai.responses.create({
-        model: 'gpt-4o-mini',
-        input: prompt,
-        temperature: 0.2,
-        max_output_tokens: 100,
-        previous_response_id: lastResponseId,
-    });
-    res.json({ message: response.output_text });
-    conversations.set(conversationId, response.id);
+
+    try {
+        const { prompt, conversationId } = req.body;
+        const lastResponseId =
+            conversationRepository.getLastResponseId(conversationId);
+        const response = await openai.responses.create({
+            model: 'gpt-4o-minif',
+            input: prompt,
+            temperature: 0.2,
+            max_output_tokens: 100,
+            previous_response_id: lastResponseId,
+        });
+        res.json({ message: response.output_text });
+        conversationRepository.setLastResponseId(conversationId, response.id);
+    } catch (error) {
+        res.status(500).json({
+            error: 'An error occurred while processing your request.',
+        });
+    }
 });
 
 app.listen(port, () =>
