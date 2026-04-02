@@ -11,6 +11,6 @@ concurrently([
         name: 'client',
         command: 'bun run dev',
         cwd: 'packages/client',
-        prefixColor: 'green ',
+        prefixColor: 'green',
     },
 ]);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import './App.css';
+import ChatBot from './components/ChatBot';
 
 function App() {
     const [message, setMessage] = useState('');
@@ -10,7 +11,12 @@ function App() {
             .then((data) => setMessage(data.message));
     }, []);
 
-    return <h1 className="text-3xl font-bold text-center p-4">{message!}</h1>;
+    return (
+        <div>
+            <h1 className="text-3xl font-bold text-center p-4">{message!}</h1>
+            <ChatBot />
+        </div>
+    );
 }
 
 export default App;
